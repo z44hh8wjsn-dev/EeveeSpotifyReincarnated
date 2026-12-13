@@ -21,6 +21,12 @@ on:
           - artifacts
           - filebin
           - both
+      skip_appex:
+        description: "Skip the OpeninSafariSpotify Safari extension (for LiveContainer, which cannot sign appex)"
+        default: "false"
+        required: true
+        type: choice
+        options: ["false", "true"]
 
 env:
   THEOS: ${{ github.workspace }}/theos
@@ -106,7 +112,7 @@ jobs:
           Tools/build-zxpi.sh
 
       - name: Fetch OpeninSafariSpotify extension (.appex)
-        if: ${{ inputs.ipa_url != '' }}
+        if: ${{ inputs.ipa_url != '' && inputs.skip_appex != 'true' }}
         run: |
           # "OpeninSafariSpotify" is commonly distributed as OpenSpotifySafariExtension.appex
           EXT_DIR="$RUNNER_TEMP/OpenSpotifySafariExtension"
@@ -182,7 +188,7 @@ jobs:
           echo "Pixie companion bundled: Payload/Spotify.app/Frameworks/SpotifyAudioProbe.dylib"
 
       - name: Inject OpeninSafariSpotify extension into IPA PlugIns
-        if: ${{ inputs.ipa_url != '' }}
+        if: ${{ inputs.ipa_url != '' && inputs.skip_appex != 'true' }}
         run: |
           cd "$(dirname "$OUT_IPA")"
           rm -rf Payload
